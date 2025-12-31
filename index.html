@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy New Year from Jeswin</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;700;900&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 1. CORE VISUALS --- */
+        :root {
+            --bg: #050508;
+            --cyan: #00f3ff;
+            --purple: #bc13fe;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg);
+            color: white;
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #canvas {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+        }
+
+        /* --- MAGIC BUTTON (Test) --- */
+        #magic-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            z-index: 2000;
+            transition: 0.3s;
+        }
+        #magic-btn:hover { background: white; color: black; }
+
+        /* --- 2. INTRO LAYER --- */
+        #intro-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            transition: opacity 1.5s ease-out;
+        }
+
+        .glitch-text {
+            font-size: clamp(3rem, 10vw, 6rem);
+            font-weight: 900;
+            position: relative;
+            color: #888;
+            letter-spacing: 5px;
+        }
+
+        .glitch-text::before, .glitch-text::after {
+            content: "GOODBYE 2025";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+        }
+        .glitch-text::before { left: 2px; text-shadow: -2px 0 red; animation: glitch-1 2s infinite linear alternate-reverse; }
+        .glitch-text::after { left: -2px; text-shadow: 2px 0 blue; animation: glitch-2 2s infinite linear alternate-reverse; }
+
+        .system-status {
+            margin-top: 20px;
+            font-family: monospace;
+            color: var(--cyan);
+            font-size: 1rem;
+            opacity: 0;
+            animation: fadeIn 0.5s 1s forwards;
+        }
+
+        /* --- 3. MAIN INTERFACE --- */
+        #main-interface {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 900px;
+            text-align: center;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 1s ease, transform 1s ease;
+        }
+
+        .visible { opacity: 1 !important; transform: scale(1) !important; }
+
+        /* Countdown View */
+        #countdown-view { transition: opacity 0.5s ease; }
+
+        .hero-year {
+            font-size: clamp(6rem, 18vw, 11rem);
+            font-weight: 900;
+            line-height: 0.9;
+            background: linear-gradient(180deg, white, #666);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .timer-grid {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .timer-card {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            padding: 15px 25px;
+            border-radius: 20px;
+            min-width: 90px;
+            backdrop-filter: blur(10px);
+        }
+        .t-val { font-size: 2rem; font-weight: 700; color: var(--cyan); display: block; }
+        .t-lbl { font-size: 0.8rem; text-transform: uppercase; color: #aaa; }
+
+        /* Celebration View */
+        #celebration-view {
+            display: none; opacity: 0; transform: scale(0.8); transition: all 2s ease;
+        }
+
+        .neon-title {
+            font-size: clamp(4rem, 12vw, 8rem);
+            font-weight: 900;
+            color: white;
+            text-shadow: 0 0 20px var(--purple), 0 0 50px var(--cyan);
+            line-height: 1.1;
+            margin-bottom: 20px;
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .message { color: #ddd; font-size: 1.2rem; margin-bottom: 10px; }
+
+        /* SIGNATURE STYLES (JK) */
+        .signature-box {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .signature-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--cyan);
+        }
+        .from-badge {
+            margin-top: 30px;
+            display: inline-block;
+            background: rgba(255,255,255,0.08);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #aaa;
+            border: 1px solid var(--border);
+        }
+        .from-badge b { color: white; margin-left: 5px; }
+
+        /* Input */
+        .input-wrapper {
+            max-width: 500px; margin: 0 auto; display: flex; background: rgba(255,255,255,0.1);
+            border-radius: 50px; padding: 5px; border: 1px solid var(--border);
+        }
+        input { flex: 1; background: transparent; border: none; padding: 15px; color: white; outline: none; font-size: 1rem; }
+        button { padding: 0 30px; border-radius: 50px; border: none; font-weight: 700; cursor: pointer; transition: 0.3s; }
+        button:hover { background: var(--cyan); transform: scale(1.05); }
+
+        /* Animations */
+        @keyframes glitch-1 { 0% { clip-path: inset(20% 0 80% 0); } 100% { clip-path: inset(60% 0 10% 0); } }
+        @keyframes glitch-2 { 0% { clip-path: inset(10% 0 10% 0); } 100% { clip-path: inset(80% 0 5% 0); } }
+        @keyframes fadeIn { to { opacity: 1; } }
+        @keyframes pulseGlow { from { text-shadow: 0 0 20px var(--purple); } to { text-shadow: 0 0 50px var(--cyan), 0 0 10px white; } }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas"></canvas>
+
+    <!-- BUTTON TO TEST THE SURPRISE -->
+    <!-- <button id="magic-btn" onclick="forceMidnight()">🎉 Click for Surprise</button> -->
+
+    <!-- STAGE 1: INTRO -->
+    <div id="intro-layer">
+        <div class="glitch-text">GOODBYE 2025</div>
+        <div class="system-status">Incoming Transmission from Jeswin...</div>
+    </div>
+
+    <!-- MAIN INTERFACE -->
+    <div id="main-interface">
+        
+        <!-- BEFORE MIDNIGHT -->
+        <div id="countdown-view">
+            <div style="letter-spacing: 3px; color: #888; margin-bottom: 10px; text-transform: uppercase;">Loading Future...</div>
+            <div class="hero-year">2026</div>
+            
+            <div class="timer-grid">
+                <div class="timer-card"><span class="t-val" id="d">00</span><span class="t-lbl">Days</span></div>
+                <div class="timer-card"><span class="t-val" id="h">00</span><span class="t-lbl">Hrs</span></div>
+                <div class="timer-card"><span class="t-val" id="m">00</span><span class="t-lbl">Min</span></div>
+                <div class="timer-card"><span class="t-val" id="s">00</span><span class="t-lbl">Sec</span></div>
+            </div>
+
+            <!-- <div class="input-wrapper">
+                <input type="text" id="wish1" placeholder="Write your last wish of 2025...">
+                <button onclick="sendWish(this)">Save</button>
+            </div> -->
+
+            <div class="from-badge">Gifted by <b>Jeswin</b></div>
+        </div>
+
+        <!-- AFTER MIDNIGHT (SURPRISE) -->
+        <div id="celebration-view">
+            <div class="neon-title">HAPPY<br>NEW YEAR</div>
+            <p class="message">Welcome to 2026. The world is yours.</p>
+            
+            <!-- <div class="input-wrapper" style="margin-bottom: 30px;">
+                <input type="text" id="wish2" placeholder="Send your first wish of 2026...">
+                <button onclick="sendWish(this)">Launch 🚀</button>
+            </div> -->
+
+            <!-- NAME SIGNATURE -->
+            <div class="signature-box">
+                <p style="color: #888; font-size: 0.9rem; margin-bottom: 5px;">Best Wishes By,</p>
+                <div class="signature-text">Jeswin</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 1. INTRO ANIMATION ---
+        window.addEventListener('load', () => {
+            const intro = document.getElementById('intro-layer');
+            const main = document.getElementById('main-interface');
+            const status = document.querySelector('.system-status');
+
+            setTimeout(() => {
+                status.innerText = "Initializing 2026 Protocol...";
+                status.style.color = "#bc13fe";
+            }, 1500);
+
+            setTimeout(() => {
+                intro.style.opacity = '0';
+                setTimeout(() => {
+                    intro.style.display = 'none';
+                    main.classList.add('visible');
+                }, 1500);
+            }, 3500);
+        });
+
+        // --- 2. TIME ENGINE ---
+        let targetDate = new Date("Jan 1, 2026 00:00:00").getTime();
+        const countView = document.getElementById('countdown-view');
+        const celebView = document.getElementById('celebration-view');
+        let isNewYear = false;
+
+        function updateTimer() {
+            if(isNewYear) return; 
+
+            const now = new Date().getTime();
+            const gap = targetDate - now;
+
+            if (gap <= 0) {
+                isNewYear = true;
+                triggerCelebration();
+            } else {
+                const second = 1000, minute = second * 60, hour = minute * 60, day = hour * 24;
+                document.getElementById('d').innerText = Math.floor(gap / day);
+                document.getElementById('h').innerText = Math.floor((gap % day) / hour);
+                document.getElementById('m').innerText = Math.floor((gap % hour) / minute);
+                document.getElementById('s').innerText = Math.floor((gap % minute) / second);
+            }
+        }
+
+        function forceMidnight() {
+            isNewYear = true;
+            triggerCelebration();
+            document.getElementById('magic-btn').style.display = 'none';
+        }
+
+        function triggerCelebration() {
+            countView.style.opacity = '0';
+            setTimeout(() => {
+                countView.style.display = 'none';
+                celebView.style.display = 'block';
+                setTimeout(() => {
+                    celebView.style.opacity = '1';
+                    celebView.style.transform = 'scale(1)';
+                    startFireworks();
+                }, 100);
+            }, 1000);
+        }
+        setInterval(updateTimer, 1000);
+        updateTimer();
+
+        // --- 3. WISHES ---
+        function sendWish(btn) {
+            const originalText = btn.innerText;
+            btn.innerText = "Sent ✓";
+            btn.style.background = "#00f3ff";
+            createConfetti();
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "white";
+                btn.previousElementSibling.value = "";
+            }, 2000);
+        }
+
+        function createConfetti() {
+            for(let i=0; i<30; i++){
+                const c = document.createElement('div');
+                c.style.position = 'fixed';
+                c.style.left = Math.random()*100+'vw';
+                c.style.top = '-10px';
+                c.style.width = '10px'; c.style.height = '10px';
+                c.style.background = `hsl(${Math.random()*360}, 100%, 50%)`;
+                c.style.transition = '2s';
+                document.body.appendChild(c);
+                setTimeout(()=>{ c.style.top = '110vh'; c.style.transform = `rotate(${Math.random()*360}deg)`; },10);
+                setTimeout(()=>c.remove(), 2000);
+            }
+        }
+
+        // --- 4. GRAPHICS (Stars & Fireworks) ---
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        let mode = 'stars'; 
+
+        class Particle {
+            constructor(x, y, color, speed) {
+                this.x = x; this.y = y; this.color = color;
+                this.vx = (Math.random()-0.5)*speed;
+                this.vy = (Math.random()-0.5)*speed;
+                this.alpha = 1;
+            }
+            update() {
+                this.x += this.vx; this.y += this.vy;
+                if(mode === 'fireworks') this.vy += 0.05;
+                this.alpha -= 0.01;
+            }
+            draw() {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, 2, 0, Math.PI*2); ctx.fill();
+            }
+        }
+
+        function startFireworks() {
+            mode = 'fireworks';
+            setInterval(() => {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * (canvas.height/2);
+                const color = `hsl(${Math.random()*360}, 100%, 60%)`;
+                for(let i=0; i<50; i++) particles.push(new Particle(x, y, color, 5));
+            }, 800);
+        }
+
+        const stars = Array.from({length:100}, () => ({
+            x: Math.random()*canvas.width, y: Math.random()*canvas.height, size: Math.random()*2
+        }));
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 5, 8, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            if(mode === 'stars') {
+                ctx.fillStyle = 'white';
+                stars.forEach(s => {
+                    ctx.globalAlpha = Math.random();
+                    ctx.beginPath(); ctx.arc(s.x, s.y, s.size, 0, Math.PI*2); ctx.fill();
+                });
+            }
+            particles.forEach((p, i) => {
+                if(p.alpha > 0) { p.update(); p.draw(); } else particles.splice(i, 1);
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+        window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+
+    </script>
+</body>
+</html>
